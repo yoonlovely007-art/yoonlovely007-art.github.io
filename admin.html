@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>포트폴리오 편집 — Quiet Archive</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/admin.css">
+</head>
+<body>
+  <div class="site">
+    <header class="header">
+      <a href="./" class="wordmark">ARCHIVE · EDIT</a>
+      <nav aria-label="관리 메뉴">
+        <a href="./" target="_blank" rel="noopener">사이트 보기</a>
+        <a href="#" id="logout" hidden>로그아웃</a>
+      </nav>
+    </header>
+
+    <!-- 로그인 -->
+    <main class="editor" id="login-view" hidden>
+      <div class="editor-heading">
+        <div>
+          <p class="eyebrow">ADMIN</p>
+          <h1>관리자 로그인</h1>
+          <p>비밀번호를 입력하면 편집 화면으로 들어갑니다.</p>
+        </div>
+      </div>
+      <div class="editor-section login-form">
+        <form id="password-form">
+          <label class="field">
+            <span>비밀번호</span>
+            <input type="password" id="password" autocomplete="current-password" required>
+          </label>
+          <p class="form-error" id="login-error" role="alert"></p>
+          <button class="btn primary" type="submit" id="password-btn">들어가기</button>
+        </form>
+        <p class="editor-help" id="login-help"></p>
+
+        <details class="token-login" id="token-details">
+          <summary>다른 방법: GitHub 토큰으로 로그인</summary>
+          <form id="login-form">
+            <label class="field">
+              <span>GitHub 토큰</span>
+              <input type="password" id="token" autocomplete="off" spellcheck="false" placeholder="github_pat_…" required>
+            </label>
+            <div class="field-grid" id="repo-fields">
+              <label class="field"><span>GitHub 아이디</span><input id="owner" spellcheck="false"></label>
+              <label class="field"><span>저장소 이름</span><input id="repo" spellcheck="false"></label>
+            </div>
+            <button class="btn" type="submit" id="login-btn">토큰으로 로그인</button>
+          </form>
+        </details>
+      </div>
+    </main>
+
+    <!-- 편집 -->
+    <main class="editor" id="edit-view" hidden>
+      <div class="editor-heading">
+        <div>
+          <p class="eyebrow">EDIT</p>
+          <h1>포트폴리오 편집</h1>
+          <p>수정한 뒤 ‘변경 내용 저장’을 누르면 1~2분 뒤 사이트에 반영됩니다.</p>
+        </div>
+        <div class="editor-actions">
+          <button class="btn" type="button" id="add-work-top">작품 추가</button>
+          <button class="btn primary" type="button" id="save-top">변경 내용 저장</button>
+        </div>
+      </div>
+
+      <section class="editor-section">
+        <h2>기본 정보</h2>
+        <div class="field-grid">
+          <label class="field"><span>이름</span><input data-p="name"></label>
+          <label class="field"><span>이메일</span><input data-p="email" type="email"></label>
+        </div>
+        <label class="field"><span>소개 문구 (첫 화면)</span><textarea data-p="intro" rows="2"></textarea></label>
+        <label class="field"><span>Profile</span><textarea data-p="about" rows="4"></textarea></label>
+        <label class="field"><span>Education</span><textarea data-p="education" rows="3"></textarea></label>
+        <label class="field"><span>Tools</span><input data-p="tools"></label>
+        <label class="field"><span>Experience</span><textarea data-p="experience" rows="6"></textarea></label>
+        <label class="field"><span>링크 (ArtStation 등)</span><input data-p="link" type="url"></label>
+        <div class="portrait-upload">
+          <img id="portrait-preview" alt="프로필 사진">
+          <label class="upload-control">프로필 사진 바꾸기<input type="file" id="portrait-file" accept="image/*"></label>
+        </div>
+      </section>
+
+      <section class="editor-section">
+        <div class="section-line">
+          <h2>작품 <span class="work-count" id="edit-count"></span></h2>
+        </div>
+        <p class="editor-help">첫 번째 이미지가 목록에 보이는 대표 이미지입니다. 이미지가 2장 이상이면 마우스를 올렸을 때 자동으로 넘어갑니다.</p>
+        <div id="works"></div>
+        <button class="subtle-button" type="button" id="add-work-bottom">+ 작품 추가</button>
+      </section>
+
+      <div class="editor-bottom">
+        <button class="btn primary" type="button" id="save-bottom">변경 내용 저장</button>
+      </div>
+    </main>
+
+    <main class="editor" id="loading-view"><p class="editor-help">불러오는 중…</p></main>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+  <template id="work-tpl">
+    <article class="work-editor">
+      <div class="work-upload">
+        <div class="thumbs"></div>
+        <label class="upload-control">이미지 추가 (여러 장 가능)<input type="file" class="img-file" accept="image/*" multiple></label>
+      </div>
+      <div class="work-fields">
+        <div class="section-line">
+          <h2 class="work-no"></h2>
+          <div class="reorder">
+            <button class="icon-btn" type="button" data-act="up" title="위로" aria-label="위로">↑</button>
+            <button class="icon-btn" type="button" data-act="down" title="아래로" aria-label="아래로">↓</button>
+            <button class="icon-btn danger" type="button" data-act="delete" title="작품 삭제" aria-label="작품 삭제">삭제</button>
+          </div>
+        </div>
+        <div class="field-grid">
+          <label class="field"><span>제목</span><input data-f="title"></label>
+          <label class="field"><span>분류</span>
+            <select data-f="category">
+              <option value="Illustration">Illustration</option>
+              <option value="Character">Character</option>
+              <option value="Game Graphics">Game</option>
+            </select>
+          </label>
+          <label class="field"><span>담당 역할</span><input data-f="role"></label>
+          <label class="field"><span>사용 툴</span><input data-f="tools"></label>
+        </div>
+        <label class="field"><span>작업 의도 · 제작 과정</span><textarea data-f="description" rows="4"></textarea></label>
+        <label class="field"><span>동영상 (유튜브·비메오 주소, 한 줄에 하나씩)</span><textarea data-f="videos" rows="2" placeholder="https://www.youtube.com/watch?v=…"></textarea></label>
+        <div class="field">
+          <span>관련 사이트 링크</span>
+          <div class="links"></div>
+          <button class="subtle-button left" type="button" data-act="add-link">+ 링크 추가</button>
+        </div>
+      </div>
+    </article>
+  </template>
+
+  <script src="js/admin-config.js"></script>
+  <script src="js/admin.js"></script>
+</body>
+</html>

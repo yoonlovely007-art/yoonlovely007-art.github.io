@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Quiet Archive — Illustration &amp; Game Graphics</title>
+  <meta name="description" content="김혜란 / Hyeran Kim — Illustration & Game Graphics portfolio">
+  <link rel="stylesheet" href="css/style.css">
+  <script type="importmap">
+    { "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.185.0/build/three.module.min.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.185.0/examples/jsm/"
+    } }
+  </script>
+</head>
+<body>
+  <a class="skip" href="#work">작품으로 건너뛰기</a>
+  <div class="site">
+    <header class="header">
+      <a href="#" class="wordmark" aria-label="Archive 홈" data-bind="name"></a>
+      <nav aria-label="메인 메뉴">
+        <a href="#work">Work</a><a href="#about">About</a><a href="#contact">Contact</a>
+      </nav>
+    </header>
+
+    <main>
+      <section class="hero" aria-label="소개">
+        <div class="hero-copy">
+          <h1>Illustration &amp;<br>Game Graphics</h1>
+          <p data-bind="intro"></p>
+        </div>
+        <div class="console-wrap">
+          <div class="console-stage" id="console-stage" tabindex="0" role="img"
+               aria-label="작업물을 5초마다 보여주는 빈티지 화면의 실버 3D 게임기. 드래그하거나 방향키로 회전할 수 있어요."></div>
+          <div class="console-controls" id="console-controls">
+            <span>Drag to rotate</span>
+            <button type="button" id="console-pause" aria-label="회전 및 슬라이드 일시정지" title="회전 및 슬라이드 일시정지"></button>
+            <button type="button" id="console-reset" aria-label="왼쪽 방향으로 초기화" title="방향 초기화">
+              <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
+            </button>
+          </div>
+          <p class="console-note" id="console-note" hidden>3D 보기를 지원하는 브라우저에서 열어 주세요.</p>
+        </div>
+      </section>
+
+      <section id="work" class="work-section">
+        <div class="section-line">
+          <h2>Selected work</h2>
+          <span class="work-count" id="work-count"></span>
+        </div>
+        <div class="filters" id="filters" role="group" aria-label="작품 분류"></div>
+        <div class="gallery" id="gallery"></div>
+        <p class="empty-message" id="empty-message" hidden>아직 등록된 작품이 없어요.</p>
+      </section>
+
+      <section id="about" class="about-section">
+        <div class="about-left">
+          <h2>About</h2>
+          <img class="portrait" id="portrait" alt="">
+        </div>
+        <div class="profile">
+          <h2>Profile</h2>
+          <div class="biography"><p data-bind="about"></p></div>
+          <dl id="specs"></dl>
+          <div id="contact" class="contact">
+            <h2>Contact</h2>
+            <div class="contact-content" id="contact-content"></div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <span data-bind="name"></span>
+      <a href="admin.html" class="edit-trigger">관리자 로그인</a>
+      <a href="#">Back to top ↑</a>
+    </footer>
+  </div>
+
+  <!-- 작품 상세 -->
+  <div class="dialog-overlay" id="dialog-overlay" hidden></div>
+  <div class="art-dialog" id="art-dialog" role="dialog" aria-modal="true" aria-labelledby="dialog-title" hidden>
+    <h2 class="dialog-title" id="dialog-title"></h2>
+    <p class="dialog-category" id="dialog-category"></p>
+    <div id="dialog-body"></div>
+    <button type="button" class="dialog-close" id="dialog-close" aria-label="닫기">
+      <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+    </button>
+  </div>
+
+  <!-- 저장 직후에도 최신 내용이 보이도록 매번 새로 불러옴 -->
+  <script>document.write('<script src="data.js?v=' + Date.now() + '"><\/script>');</script>
+  <script src="js/main.js"></script>
+  <script type="module" src="js/console.js"></script>
+</body>
+</html>
