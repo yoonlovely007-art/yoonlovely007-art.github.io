@@ -189,10 +189,11 @@ window.PORTFOLIO = {
       "images": [
         "images/works/doc-or-quack/01.png",
         "images/works/doc-or-quack/mxnoo23j-2.png",
-        "images/works/doc-or-quack/mxnoo23j-3.jpg",
-        "images/works/doc-or-quack/mxnoo23j-4.jpg",
-        "images/works/doc-or-quack/mxnoo23j-5.jpg",
-        "images/works/doc-or-quack/mxnoo23j-6.jpg"
+        "images/works/doc-or-quack/mxnp9uo6-3.png",
+        "images/works/doc-or-quack/mxnp9uo6-4.png",
+        "images/works/doc-or-quack/mxnp9uo6-5.png",
+        "images/works/doc-or-quack/mxnp9uo6-6.png",
+        "images/works/doc-or-quack/mxnp9uo6-7.png"
       ],
       "videos": [],
       "links": [
