@@ -5,7 +5,7 @@ window.PORTFOLIO = {
   "about": "국립공주대학교에서 게임디자인을 전공하고 있습니다. 작품을 보는 사람에게 어떤 감정과 생각이 남을지 고민하며 작업합니다. 뚜렷한 콘셉트와 분위기를 통해 의도한 감정과 이야기를 전달하고, 작품을 마주하는 순간이 하나의 새로운 경험이 되도록 만드는 것이 목표입니다.",
   "education": "2024.03 ~ 현재 | 국립공주대학교 게임디자인과 재학\n2024.01 | 우성고등학교 졸업\n2021.01 | 모락중학교 졸업",
   "tools": "CLIP STUDIO PAINT · Blender · ChatGPT · 3ds Max · Adobe Photoshop 등",
-  "experience": "C&C 입시 미술 강사 | 2년\na'dren 아동 미술 교육 | 3개월\n게임 제작 프로젝트 | 4회\n웹콘텐츠 리더 양성과정 | 2기 참여\n멀티모달 AX 마케팅 캠프 | 16기 참여\n게임 「NECROMATE」 | 비버롹스 2026 전시 예정\n게임 「Rights Off, Please.」 팀장으로 참여 제작 중\n게임 전시 3회 참여",
+  "experience": "C&C 입시 미술 강사 | 2년\nC&C 강사 연구작 최우수상\na'dren 아동 미술 교육 | 3개월\n게임 제작 프로젝트 | 4회\n웹콘텐츠 리더 양성과정 | 2기 참여\n멀티모달 AX 마케팅 캠프 | 16기 참여\n게임 「NECROMATE」 | 비버롹스 2026 전시 예정\n게임 「Rights Off, Please.」 팀장으로 참여 제작 중\n게임 전시 3회 참여",
   "email": "yoonlovely007@gmail.com",
   "link": "https://www.artstation.com/user-9494744",
   "portrait": "images/profile/portrait.png",
@@ -54,7 +54,7 @@ window.PORTFOLIO = {
       "title": "AOD fan art",
       "category": "Illustration",
       "images": [
-        "images/works/aod-fan-art/01.png"
+        "images/works/aod-fan-art/mxnnky0t-1.jpg"
       ],
       "videos": [],
       "links": [],
@@ -161,7 +161,12 @@ window.PORTFOLIO = {
         "images/works/doc-or-quack/01.png"
       ],
       "videos": [],
-      "links": [],
+      "links": [
+        {
+          "label": "itch.io",
+          "url": "https://healan.itch.io/knu-app2026-final-202402763"
+        }
+      ],
       "role": "Solo Developer",
       "tools": "Claude Code · Codex · Clip Studio Paint",
       "description": "https://healan.itch.io/knu-app2026-final-202402763\n\nAI를 활용해 시작부터 엔딩까지 완성도 있게 즐길 수 있는 캐주얼 모바일 게임 제작에 도전한 프로젝트입니다. 모바일의 가로·세로 화면과 손가락 조작을 고려해 UI를 배치하고, 게임 전반에 캐주얼한 아트 스타일을 일관되게 제작하려 노력했습니다."
