@@ -46,6 +46,14 @@
 .thumb .tools button:disabled{opacity:.3}
 .thumbs:empty:before{content:"아직 이미지가 없어요";grid-column:1/-1;display:grid;place-items:center;height:160px;background:#e7e7e9;color:#7d7f85;font-size:13px}
 
+/* 영상 파일 */
+.vids{display:grid;gap:8px}
+.vids:empty{display:none}
+.vid-row{display:grid;grid-template-columns:120px 1fr auto;gap:12px;align-items:center;background:#fff;border:1px solid #dedee1;border-radius:.3rem;padding:6px;font-size:13px;color:#5a5d64}
+.vid-row video{width:120px;height:68px;object-fit:cover;background:#e7e7e9;display:block}
+.vid-row .name{overflow-wrap:anywhere}
+.vid-row .new{color:#272a2f}
+
 /* 링크 */
 .link-row{display:grid;grid-template-columns:1fr 2fr auto;gap:8px;margin-bottom:8px}
 .link-row input{min-height:40px!important}

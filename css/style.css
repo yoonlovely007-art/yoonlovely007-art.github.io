@@ -79,6 +79,8 @@ footer>span{letter-spacing:.16em}
 .detail-images .detail-image + .detail-image{margin-top:28px}
 .detail-video{position:relative;width:100%;max-width:960px;margin:12px auto;aspect-ratio:16/9;background:#e6e6e8}
 .detail-video iframe,.detail-video video{position:absolute;inset:0;width:100%;height:100%;border:0;display:block}
+.detail-video.file{aspect-ratio:auto;background:none;width:auto}
+.detail-video.file video{position:static;width:auto;max-width:100%;height:auto;max-height:80vh;margin:0 auto}
 .detail-meta{flex-wrap:wrap;gap:50px;display:flex}
 .detail-meta p{white-space:pre-wrap;gap:16px;font-size:14px;display:flex;margin:0}
 .detail-meta span{color:#7c7f84}
