@@ -17,7 +17,9 @@ window.PORTFOLIO = {
       "images": [
         "images/works/sunny-day/01.png"
       ],
-      "videos": [],
+      "videos": [
+        "videos/works/sunny-day/mxnozv0d-1.mp4"
+      ],
       "links": [],
       "role": "Solo-Created 3D Animation",
       "tools": "blender",
@@ -28,7 +30,8 @@ window.PORTFOLIO = {
       "title": "EndField Project-Benediet",
       "category": "Character",
       "images": [
-        "images/works/endfield-benediet/01.png"
+        "images/works/endfield-benediet/01.png",
+        "images/works/endfield-benediet/mxnozv0d-2.png"
       ],
       "videos": [],
       "links": [],
@@ -80,7 +83,8 @@ window.PORTFOLIO = {
       "title": "Nereia Project-Marine",
       "category": "Character",
       "images": [
-        "images/works/nereia-marine/01.png"
+        "images/works/nereia-marine/01.png",
+        "images/works/nereia-marine/mxnozv0d-2.webp"
       ],
       "videos": [],
       "links": [],
@@ -93,7 +97,8 @@ window.PORTFOLIO = {
       "title": "Nereia Project-Siann",
       "category": "Character",
       "images": [
-        "images/works/nereia-siann/01.png"
+        "images/works/nereia-siann/01.png",
+        "images/works/nereia-siann/mxnozv0d-2.webp"
       ],
       "videos": [],
       "links": [],
@@ -106,7 +111,8 @@ window.PORTFOLIO = {
       "title": "Nereia Project-Veil",
       "category": "Character",
       "images": [
-        "images/works/nereia-veil/01.png"
+        "images/works/nereia-veil/01.png",
+        "images/works/nereia-veil/mxnozv0d-2.webp"
       ],
       "videos": [],
       "links": [],
@@ -121,7 +127,9 @@ window.PORTFOLIO = {
       "images": [
         "images/works/spin/01.png"
       ],
-      "videos": [],
+      "videos": [
+        "videos/works/spin/mxnozv0d-1.mp4"
+      ],
       "links": [],
       "role": "Concept Art, Asset design, map design, background design",
       "tools": "",
@@ -145,7 +153,8 @@ window.PORTFOLIO = {
       "title": "NECROMATE(2025)",
       "category": "Game Graphics",
       "images": [
-        "images/works/necromate/01.png"
+        "images/works/necromate/01.png",
+        "images/works/necromate/mxnozv0d-2.png"
       ],
       "videos": [],
       "links": [],
@@ -160,7 +169,9 @@ window.PORTFOLIO = {
       "images": [
         "images/works/lights-off-please/01.png"
       ],
-      "videos": [],
+      "videos": [
+        "videos/works/lights-off-please/mxnozv0d-1.mp4"
+      ],
       "links": [],
       "role": "Team Leader · Programmer · Content Designer · Concept Designer · Art Director (AD)",
       "tools": "Claude Code · Codex · Blender · Substance 3D Painter · Clip Studio Paint · Adobe Photoshop",
