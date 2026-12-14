@@ -171,7 +171,12 @@ window.PORTFOLIO = {
       "title": "Doc or Quack?!(2026)",
       "category": "Game Graphics",
       "images": [
-        "images/works/doc-or-quack/01.png"
+        "images/works/doc-or-quack/01.png",
+        "images/works/doc-or-quack/mxnoo23j-2.png",
+        "images/works/doc-or-quack/mxnoo23j-3.jpg",
+        "images/works/doc-or-quack/mxnoo23j-4.jpg",
+        "images/works/doc-or-quack/mxnoo23j-5.jpg",
+        "images/works/doc-or-quack/mxnoo23j-6.jpg"
       ],
       "videos": [],
       "links": [
@@ -182,7 +187,7 @@ window.PORTFOLIO = {
       ],
       "role": "Solo Developer",
       "tools": "Claude Code · Codex · Clip Studio Paint",
-      "description": "https://healan.itch.io/knu-app2026-final-202402763\n\nAI를 활용해 시작부터 엔딩까지 완성도 있게 즐길 수 있는 캐주얼 모바일 게임 제작에 도전한 프로젝트입니다. 모바일의 가로·세로 화면과 손가락 조작을 고려해 UI를 배치하고, 게임 전반에 캐주얼한 아트 스타일을 일관되게 제작하려 노력했습니다."
+      "description": "AI를 활용해 시작부터 엔딩까지 완성도 있게 즐길 수 있는 캐주얼 모바일 게임 제작에 도전한 프로젝트입니다. 모바일의 가로·세로 화면과 손가락 조작을 고려해 UI를 배치하고, 게임 전반에 캐주얼한 아트 스타일을 일관되게 제작하려 노력했습니다."
     }
   ]
 }
