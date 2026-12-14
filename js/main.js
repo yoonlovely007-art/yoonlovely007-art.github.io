@@ -207,7 +207,11 @@
         f.allowFullscreen = true;
         box.appendChild(f);
       } else {
-        var vid = el("video"); vid.src = v.src; vid.controls = true; vid.preload = "metadata"; vid.playsInline = true;
+        // 직접 올린 짧은 영상: 소리 없이 자동 반복 재생 (컨트롤로 소리 켜기 가능)
+        box.className = "detail-video file";
+        var vid = el("video"); vid.src = v.src; vid.controls = true; vid.preload = "auto"; vid.playsInline = true;
+        vid.muted = true; vid.loop = true; vid.autoplay = true;
+        vid.setAttribute("muted", ""); vid.setAttribute("playsinline", "");
         box.appendChild(vid);
       }
       body.appendChild(box);

@@ -93,6 +93,8 @@
     });
   }
   function uid() { return "w-" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
+  function isLink(v) { return /^https?:\/\//i.test(String(v).trim()); }
+  var MAX_VIDEO = 50 * 1024 * 1024;   // 영상 파일 한 개 최대 크기
 
   /* ---------------- 비밀번호 잠금 (암호화) ---------------- */
   function deriveKey(password, salt, iter) {
@@ -247,7 +249,9 @@
         id: w.id || uid(),
         title: w.title || "", category: w.category || "Illustration",
         role: w.role || "", tools: w.tools || "", description: w.description || "",
-        videos: (w.videos || []).join("\n"),
+        // 주소(http…)는 링크 칸으로, 그 외(사이트에 올린 파일 경로)는 영상 파일 목록으로
+        videos: (w.videos || []).filter(isLink).join("\n"),
+        videoFiles: (w.videos || []).filter(function (v) { return !isLink(v); }).map(function (p) { return { path: p, url: p }; }),
         links: (w.links || []).map(function (l) { return { label: l.label || "", url: l.url || "" }; }),
         images: (w.images || []).map(function (p) { return { path: p, url: p }; }),
       };
@@ -334,6 +338,29 @@
       markDirty(); renderWorks(); focusWork(i);
     });
 
+    // 영상 파일
+    var vids = node.querySelector(".vids");
+    w.videoFiles.forEach(function (v, k) {
+      var row = document.createElement("div"); row.className = "vid-row";
+      var pv = document.createElement("video"); pv.src = v.url; pv.muted = true; pv.preload = "metadata"; pv.playsInline = true;
+      var name = document.createElement("span"); name.className = "name" + (v.file ? " new" : "");
+      name.textContent = v.file ? v.file.name + " (새 영상, " + (v.file.size / 1048576).toFixed(1) + "MB)" : v.path.split("/").pop();
+      var x = document.createElement("button"); x.type = "button"; x.className = "icon-btn"; x.textContent = "✕"; x.setAttribute("aria-label", "영상 삭제");
+      x.addEventListener("click", function () { w.videoFiles.splice(k, 1); markDirty(); renderWorks(); focusWork(i); });
+      row.appendChild(pv); row.appendChild(name); row.appendChild(x);
+      vids.appendChild(row);
+    });
+    node.querySelector(".vid-file").addEventListener("change", function (e) {
+      var tooBig = [];
+      [].forEach.call(e.target.files, function (f) {
+        if (f.size > MAX_VIDEO) { tooBig.push(f.name); return; }
+        w.videoFiles.push({ path: "", url: URL.createObjectURL(f), file: f, video: true });
+      });
+      e.target.value = "";
+      if (tooBig.length) toast("50MB가 넘는 영상은 올릴 수 없어요: " + tooBig.join(", ") + "\n긴 영상은 유튜브에 올리고 링크로 넣어 주세요.", true);
+      markDirty(); renderWorks(); focusWork(i);
+    });
+
     var links = node.querySelector(".links");
     w.links.forEach(function (l, k) {
       var row = document.createElement("div"); row.className = "link-row";
@@ -366,7 +393,7 @@
   }
 
   function addWork(atTop) {
-    var w = { id: uid(), title: "", category: "Illustration", role: "", tools: "", description: "", videos: "", links: [], images: [] };
+    var w = { id: uid(), title: "", category: "Illustration", role: "", tools: "", description: "", videos: "", videoFiles: [], links: [], images: [] };
     if (atTop) state.works.unshift(w); else state.works.push(w);
     markDirty(); renderWorks();
     var card = $("works").children[atTop ? 0 : state.works.length - 1];
@@ -411,7 +438,8 @@
       return {
         id: w.id, title: w.title, category: w.category,
         images: w.images.map(function (im) { return im.path; }),
-        videos: w.videos.split("\n").map(function (s) { return s.trim(); }).filter(Boolean),
+        videos: w.videoFiles.map(function (v) { return v.path; })
+          .concat(w.videos.split("\n").map(function (s) { return s.trim(); }).filter(Boolean)),
         links: w.links.filter(function (l) { return l.url.trim(); }).map(function (l) { return { label: l.label.trim(), url: l.url.trim() }; }),
         role: w.role, tools: w.tools, description: w.description,
       };
@@ -439,6 +467,9 @@
       w.images.forEach(function (im, k) {
         if (im.file) pending.push({ target: im, file: im.file, dir: "images/works/" + w.id + "/", base: stamp + "-" + (k + 1) });
       });
+      w.videoFiles.forEach(function (v, k) {
+        if (v.file) pending.push({ target: v, file: v.file, dir: "videos/works/" + w.id + "/", base: stamp + "-" + (k + 1), video: true });
+      });
     });
 
     var headSha, entries = [];
@@ -447,8 +478,11 @@
       headSha = ref.object.sha;
       return pending.reduce(function (p, item, n) {
         return p.then(function () {
-          toast("이미지 올리는 중… (" + (n + 1) + "/" + pending.length + ")", false, true);
-          return prepareImage(item.file).then(function (r) {
+          toast((item.video ? "영상" : "이미지") + " 올리는 중… (" + (n + 1) + "/" + pending.length + ")", false, true);
+          var prep = item.video
+            ? Promise.resolve({ blob: item.file, ext: (item.file.name.split(".").pop() || "mp4").toLowerCase() })
+            : prepareImage(item.file);
+          return prep.then(function (r) {
             item.path = item.dir + item.base + "." + r.ext;
             return blobToB64(r.blob);
           }).then(function (b64) {
