@@ -140,7 +140,12 @@
           <label class="field"><span>사용 툴</span><input data-f="tools"></label>
         </div>
         <label class="field"><span>작업 의도 · 제작 과정</span><textarea data-f="description" rows="4"></textarea></label>
-        <label class="field"><span>동영상 (유튜브·비메오 주소, 한 줄에 하나씩)</span><textarea data-f="videos" rows="2" placeholder="https://www.youtube.com/watch?v=…"></textarea></label>
+        <div class="field">
+          <span>영상 파일 (짧은 영상, 한 개당 50MB까지 · mp4 권장)</span>
+          <div class="vids"></div>
+          <label class="upload-control">영상 파일 올리기<input type="file" class="vid-file" accept="video/mp4,video/webm,video/quicktime,.mp4,.webm,.mov" multiple></label>
+        </div>
+        <label class="field"><span>유튜브·비메오 링크 (긴 영상, 한 줄에 하나씩)</span><textarea data-f="videos" rows="2" placeholder="https://www.youtube.com/watch?v=…"></textarea></label>
         <div class="field">
           <span>관련 사이트 링크</span>
           <div class="links"></div>
