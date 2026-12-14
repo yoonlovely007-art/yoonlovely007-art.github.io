@@ -68,8 +68,9 @@
     if (err.status === 403) return "이 토큰으로는 저장소를 수정할 수 없어요. 토큰 권한이 Contents: Read and write 인지 확인해 주세요.";
     if (err.status === 404) return "저장소를 찾을 수 없어요. 아이디·저장소 이름과, 토큰에 이 저장소를 선택했는지 확인해 주세요.";
     if (err.status === 409 || err.status === 422) return "저장 중 충돌이 났어요. 잠시 후 다시 저장해 주세요.";
+    if (err && err.fileName) return "이 파일을 읽을 수 없어요: " + err.fileName + "\n파일을 ✕로 빼고, 바탕화면 등에 복사한 뒤 다시 골라 주세요.";
     if (err instanceof TypeError) return "인터넷 연결을 확인해 주세요.";
-    return "문제가 생겼어요: " + err.message;
+    return "문제가 생겼어요: " + ((err && err.message) || "알 수 없는 오류");
   }
 
   var enc = new TextEncoder(), dec = new TextDecoder();
@@ -93,6 +94,18 @@
     });
   }
   function uid() { return "w-" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
+  // 고른 파일을 그 자리에서 메모리로 읽어 둡니다. (나중에 원본이 옮겨지거나 바뀌어도 저장이 막히지 않게)
+  function grabFiles(list, accept) {
+    var files = [].filter.call(list, accept), bad = [];
+    return Promise.all(files.map(function (f) {
+      return f.arrayBuffer().then(function (buf) {
+        return new File([buf], f.name, { type: f.type, lastModified: f.lastModified });
+      }, function () { bad.push(f.name); return null; });
+    })).then(function (got) {
+      if (bad.length) toast("이 파일을 읽을 수 없어요: " + bad.join(", ") + "\n파일을 바탕화면 등에 복사한 뒤 다시 골라 주세요.", true);
+      return got.filter(Boolean);
+    });
+  }
   function isLink(v) { return /^https?:\/\//i.test(String(v).trim()); }
   var MAX_VIDEO = 50 * 1024 * 1024;   // 영상 파일 한 개 최대 크기
 
@@ -272,11 +285,14 @@
     inp.addEventListener("input", function () { state[inp.getAttribute("data-p")] = inp.value; markDirty(); });
   });
   $("portrait-file").addEventListener("change", function (e) {
-    var f = e.target.files[0]; e.target.value = "";
-    if (!f) return;
-    state.portrait = { path: "", url: URL.createObjectURL(f), file: f };
-    $("portrait-preview").src = state.portrait.url;
-    markDirty();
+    grabFiles(e.target.files, function (f) { return /^image\//.test(f.type); }).then(function (files) {
+      e.target.value = "";
+      var f = files[0];
+      if (!f) return;
+      state.portrait = { path: "", url: URL.createObjectURL(f), file: f };
+      $("portrait-preview").src = state.portrait.url;
+      markDirty();
+    });
   });
 
   function renderWorks() {
@@ -331,11 +347,12 @@
       thumbs.appendChild(t);
     });
     node.querySelector(".img-file").addEventListener("change", function (e) {
-      [].forEach.call(e.target.files, function (f) {
-        if (/^image\//.test(f.type)) w.images.push({ path: "", url: URL.createObjectURL(f), file: f });
+      var list = e.target.files;
+      grabFiles(list, function (f) { return /^image\//.test(f.type); }).then(function (files) {
+        e.target.value = "";
+        files.forEach(function (f) { w.images.push({ path: "", url: URL.createObjectURL(f), file: f }); });
+        if (files.length) { markDirty(); renderWorks(); focusWork(i); }
       });
-      e.target.value = "";
-      markDirty(); renderWorks(); focusWork(i);
     });
 
     // 영상 파일
@@ -352,13 +369,15 @@
     });
     node.querySelector(".vid-file").addEventListener("change", function (e) {
       var tooBig = [];
-      [].forEach.call(e.target.files, function (f) {
-        if (f.size > MAX_VIDEO) { tooBig.push(f.name); return; }
-        w.videoFiles.push({ path: "", url: URL.createObjectURL(f), file: f, video: true });
+      grabFiles(e.target.files, function (f) {
+        if (f.size > MAX_VIDEO) { tooBig.push(f.name); return false; }
+        return true;
+      }).then(function (files) {
+        e.target.value = "";
+        files.forEach(function (f) { w.videoFiles.push({ path: "", url: URL.createObjectURL(f), file: f, video: true }); });
+        if (tooBig.length) toast("50MB가 넘는 영상은 올릴 수 없어요: " + tooBig.join(", ") + "\n긴 영상은 유튜브에 올리고 링크로 넣어 주세요.", true);
+        if (files.length) { markDirty(); renderWorks(); focusWork(i); }
       });
-      e.target.value = "";
-      if (tooBig.length) toast("50MB가 넘는 영상은 올릴 수 없어요: " + tooBig.join(", ") + "\n긴 영상은 유튜브에 올리고 링크로 넣어 주세요.", true);
-      markDirty(); renderWorks(); focusWork(i);
     });
 
     var links = node.querySelector(".links");
@@ -484,7 +503,9 @@
             : prepareImage(item.file);
           return prep.then(function (r) {
             item.path = item.dir + item.base + "." + r.ext;
-            return blobToB64(r.blob);
+            return blobToB64(r.blob).catch(function () {
+              var e2 = new Error("unreadable"); e2.fileName = item.file.name; throw e2;
+            });
           }).then(function (b64) {
             return gh(repoPath + "/git/blobs", { method: "POST", body: { content: b64, encoding: "base64" } });
           }).then(function (blob) {
