@@ -11,6 +11,19 @@ window.PORTFOLIO = {
   "portrait": "images/profile/portrait.png",
   "works": [
     {
+      "id": "w-mxnnlchp8edj",
+      "title": "ZZZ FanArt",
+      "category": "Illustration",
+      "images": [
+        "images/works/w-mxnnlchp8edj/mxnnmjek-1.webp"
+      ],
+      "videos": [],
+      "links": [],
+      "role": "",
+      "tools": "",
+      "description": ""
+    },
+    {
       "id": "sunny-day",
       "title": "Sunny Day(2024)",
       "category": "Illustration",
