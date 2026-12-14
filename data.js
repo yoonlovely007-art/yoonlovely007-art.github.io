@@ -157,7 +157,12 @@ window.PORTFOLIO = {
         "images/works/necromate/mxnozv0d-2.png"
       ],
       "videos": [],
-      "links": [],
+      "links": [
+        {
+          "label": "STOVE",
+          "url": "https://store.onstove.com/ko/games/106093"
+        }
+      ],
       "role": "Concept Art, Asset design, Ui design",
       "tools": "",
       "description": "2026 · PC Game\n\n기존의 체스게임에서 여러 아이템을 추가해 변주를 준 2인 멀티게임"
