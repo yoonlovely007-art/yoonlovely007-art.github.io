@@ -11,19 +11,6 @@ window.PORTFOLIO = {
   "portrait": "images/profile/portrait.png",
   "works": [
     {
-      "id": "w-mxnnlchp8edj",
-      "title": "ZZZ FanArt",
-      "category": "Illustration",
-      "images": [
-        "images/works/w-mxnnlchp8edj/mxnnmjek-1.webp"
-      ],
-      "videos": [],
-      "links": [],
-      "role": "",
-      "tools": "",
-      "description": ""
-    },
-    {
       "id": "sunny-day",
       "title": "Sunny Day(2024)",
       "category": "Illustration",
@@ -74,6 +61,19 @@ window.PORTFOLIO = {
       "role": "2026",
       "tools": "clip studio, blender",
       "description": "「젠레스 존 제로」의 아이돌 밴드 AOD의 팬아트입니다. 기존의 2D 작업에서 나아가, 처음으로 3D로 제작한 배경을 활용한 일러스트입니다. 3D 공간과 2D 캐릭터가 자연스럽게 어우러지도록 화면의 분위기와 조화를 중요하게 생각하며 작업했습니다."
+    },
+    {
+      "id": "w-mxnnlchp8edj",
+      "title": "ZZZ FanArt",
+      "category": "Illustration",
+      "images": [
+        "images/works/w-mxnnlchp8edj/mxnnmjek-1.webp"
+      ],
+      "videos": [],
+      "links": [],
+      "role": "",
+      "tools": "",
+      "description": ""
     },
     {
       "id": "nereia-marine",
