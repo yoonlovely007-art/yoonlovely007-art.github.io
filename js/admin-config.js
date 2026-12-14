@@ -1,4 +1,3 @@
-// 관리자 서버 주소 (Cloudflare Worker 주소). 처음 설정할 때 한 번만 넣으면 됩니다.
-// 비밀번호는 여기에 넣지 마세요! 비밀번호는 Cloudflare의 ADMIN_PASSWORD에만 넣습니다.
-// 예: "https://portfolio-login.아이디.workers.dev"
-window.PF_LOGIN_SERVER = "";
+// 관리자 로그인 설정 — 관리자 화면의 '처음 설정'에서 자동으로 만들어집니다. 직접 고치지 마세요.
+// (GitHub 토큰을 비밀번호로 암호화한 값만 들어가며, 비밀번호 자체는 어디에도 저장되지 않습니다.)
+window.PF_LOCK = null;

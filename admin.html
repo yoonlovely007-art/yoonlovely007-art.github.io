@@ -38,18 +38,24 @@
         </form>
         <p class="editor-help" id="login-help"></p>
 
-        <details class="token-login" id="token-details">
-          <summary>다른 방법: GitHub 토큰으로 로그인</summary>
-          <form id="login-form">
+        <details class="token-login" id="setup-details">
+          <summary id="setup-summary">처음 설정 · 비밀번호 바꾸기</summary>
+          <form id="setup-form">
+            <p class="editor-help">GitHub 토큰을 한 번 넣고 비밀번호를 정하면, 다음부터는 비밀번호만으로 들어갈 수 있어요. 토큰은 비밀번호로 암호화되어 저장되고, 비밀번호 자체는 어디에도 저장되지 않아요.</p>
             <label class="field">
               <span>GitHub 토큰</span>
               <input type="password" id="token" autocomplete="off" spellcheck="false" placeholder="github_pat_…" required>
             </label>
+            <div class="field-grid">
+              <label class="field"><span>새 비밀번호</span><input type="password" id="new-password" autocomplete="new-password" required></label>
+              <label class="field"><span>새 비밀번호 확인</span><input type="password" id="new-password2" autocomplete="new-password" required></label>
+            </div>
             <div class="field-grid" id="repo-fields">
               <label class="field"><span>GitHub 아이디</span><input id="owner" spellcheck="false"></label>
               <label class="field"><span>저장소 이름</span><input id="repo" spellcheck="false"></label>
             </div>
-            <button class="btn" type="submit" id="login-btn">토큰으로 로그인</button>
+            <p class="form-error" id="setup-error" role="alert"></p>
+            <button class="btn" type="submit" id="setup-btn">설정하고 들어가기</button>
           </form>
         </details>
       </div>
@@ -144,7 +150,7 @@
     </article>
   </template>
 
-  <script src="js/admin-config.js"></script>
+  <script>document.write('<script src="js/admin-config.js?v=' + Date.now() + '"><\/script>');</script>
   <script src="js/admin.js"></script>
 </body>
 </html>

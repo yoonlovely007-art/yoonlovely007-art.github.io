@@ -1,22 +1,25 @@
 /*
  * 관리자 편집 화면
- * - 비밀번호 로그인: 관리자 서버(Cloudflare Worker)가 비밀번호를 확인하고, GitHub 저장을 대신 전달합니다.
- *   비밀번호와 GitHub 토큰은 서버에만 있고 이 사이트 코드에는 없습니다.
- * - 토큰 로그인(예비): GitHub API를 브라우저에서 직접 사용합니다.
+ * - 처음 설정: GitHub 토큰 + 새 비밀번호 → 토큰을 비밀번호로 암호화(PBKDF2 + AES-GCM)해서
+ *   js/admin-config.js 에 저장합니다. 비밀번호 자체는 어디에도 저장되지 않습니다.
+ * - 로그인: 비밀번호 → 이 브라우저 안에서 토큰 잠금 해제 → GitHub API로 직접 읽고 저장.
  */
 (function () {
   "use strict";
 
   var API = "https://api.github.com";
   var DATA_PATH = "data.js";
-  var MAX_SIDE = 2400;               // 업로드 이미지 긴 변 최대 크기(px)
-  var MAX_BYTES = 1.5 * 1024 * 1024; // 이보다 크면 용량을 줄여서 올림
+  var CONFIG_PATH = "js/admin-config.js";
+  var KDF_ITER = 600000;              // 비밀번호 대입을 느리게 만드는 반복 횟수
+  var SESSION_MS = 12 * 3600 * 1000;  // 한 번 로그인하면 12시간 유지
+  var MAX_SIDE = 2400;
+  var MAX_BYTES = 1.5 * 1024 * 1024;
   var PROFILE_KEYS = ["name", "intro", "about", "education", "tools", "experience", "email", "link"];
-  var LS = { token: "pf_token", mode: "pf_mode", owner: "pf_owner", repo: "pf_repo" };
+  var LS = { token: "pf_token", exp: "pf_exp", owner: "pf_owner", repo: "pf_repo" };
 
   var $ = function (id) { return document.getElementById(id); };
-  var server = String(window.PF_LOGIN_SERVER || "").trim().replace(/\/+$/, "");
-  var cfg = { mode: "server", token: "", owner: "", repo: "", branch: "main" };
+  var lock = window.PF_LOCK || null;
+  var cfg = { token: "", owner: "", repo: "", branch: "main" };
   var state = null;
   var dirty = false;
   var saving = false;
@@ -38,12 +41,15 @@
     if (dirty || saving) { e.preventDefault(); e.returnValue = ""; }
   });
 
-  function request(url, opts, auth) {
+  function gh(path, opts, token) {
     opts = opts || {};
-    var headers = { Accept: "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28" };
-    if (auth) headers.Authorization = "Bearer " + auth;
+    var headers = {
+      Accept: "application/vnd.github+json",
+      Authorization: "Bearer " + (token || cfg.token),
+      "X-GitHub-Api-Version": "2022-11-28",
+    };
     if (opts.body) headers["Content-Type"] = "application/json";
-    return fetch(url, {
+    return fetch(API + path, {
       method: opts.method || "GET",
       headers: headers,
       body: opts.body ? JSON.stringify(opts.body) : undefined,
@@ -57,26 +63,26 @@
       });
     });
   }
-  // GitHub API 호출: 비밀번호 모드면 관리자 서버를 거치고, 토큰 모드면 직접
-  function gh(path, opts) {
-    return request((cfg.mode === "server" ? server + "/gh" : API) + path, opts, cfg.token);
-  }
   function explain(err) {
-    if (err.status === 401) return cfg.mode === "server"
-      ? "로그인 시간이 지났어요. 비밀번호를 다시 입력해 주세요."
-      : "토큰이 올바르지 않거나 만료되었어요.";
-    if (err.status === 403) return "저장소를 수정할 권한이 없어요. 관리자 서버의 GITHUB_TOKEN이 Contents: Read and write 권한인지, ALLOWED_ORIGINS가 맞는지 확인해 주세요.";
-    if (err.status === 404) return "저장소를 찾을 수 없어요. GITHUB_REPO(아이디/저장소 이름)와 토큰에 선택한 저장소를 확인해 주세요.";
+    if (err.status === 401) return "GitHub 토큰이 올바르지 않거나 만료되었어요. ‘처음 설정 · 비밀번호 바꾸기’에서 새 토큰을 넣어 주세요.";
+    if (err.status === 403) return "이 토큰으로는 저장소를 수정할 수 없어요. 토큰 권한이 Contents: Read and write 인지 확인해 주세요.";
+    if (err.status === 404) return "저장소를 찾을 수 없어요. 아이디·저장소 이름과, 토큰에 이 저장소를 선택했는지 확인해 주세요.";
     if (err.status === 409 || err.status === 422) return "저장 중 충돌이 났어요. 잠시 후 다시 저장해 주세요.";
-    if (err instanceof TypeError) return "서버에 연결할 수 없어요. 인터넷 연결이나 관리자 서버 주소를 확인해 주세요.";
+    if (err instanceof TypeError) return "인터넷 연결을 확인해 주세요.";
     return "문제가 생겼어요: " + err.message;
   }
 
-  function b64ToUtf8(b64) {
+  var enc = new TextEncoder(), dec = new TextDecoder();
+  function bytesToB64(bytes) {
+    var s = "";
+    for (var i = 0; i < bytes.length; i += 0x8000) s += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
+    return btoa(s);
+  }
+  function b64ToBytes(b64) {
     var bin = atob(b64.replace(/\s/g, ""));
     var bytes = new Uint8Array(bin.length);
     for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
-    return new TextDecoder().decode(bytes);
+    return bytes;
   }
   function blobToB64(blob) {
     return new Promise(function (resolve, reject) {
@@ -88,6 +94,28 @@
   }
   function uid() { return "w-" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
 
+  /* ---------------- 비밀번호 잠금 (암호화) ---------------- */
+  function deriveKey(password, salt, iter) {
+    return crypto.subtle.importKey("raw", enc.encode(password), "PBKDF2", false, ["deriveKey"]).then(function (base) {
+      return crypto.subtle.deriveKey({ name: "PBKDF2", salt: salt, iterations: iter, hash: "SHA-256" },
+        base, { name: "AES-GCM", length: 256 }, false, ["encrypt", "decrypt"]);
+    });
+  }
+  function makeLock(token, password, owner, repo) {
+    var salt = crypto.getRandomValues(new Uint8Array(16));
+    var iv = crypto.getRandomValues(new Uint8Array(12));
+    return deriveKey(password, salt, KDF_ITER).then(function (key) {
+      return crypto.subtle.encrypt({ name: "AES-GCM", iv: iv }, key, enc.encode(token));
+    }).then(function (ct) {
+      return { v: 1, iter: KDF_ITER, salt: bytesToB64(salt), iv: bytesToB64(iv), data: bytesToB64(new Uint8Array(ct)), owner: owner, repo: repo };
+    });
+  }
+  function openLock(l, password) {
+    return deriveKey(password, b64ToBytes(l.salt), l.iter).then(function (key) {
+      return crypto.subtle.decrypt({ name: "AES-GCM", iv: b64ToBytes(l.iv) }, key, b64ToBytes(l.data));
+    }).then(function (pt) { return dec.decode(pt); });
+  }
+
   /* ---------------- 로그인 ---------------- */
   function detectRepo() {
     var host = location.hostname, m = host.match(/^([^.]+)\.github\.io$/i);
@@ -97,65 +125,97 @@
     return { owner: m[1], repo: segs.length ? segs[0] : host.toLowerCase() };
   }
 
-  function startLogin(msg) {
+  function startLogin(msg, setupMsg) {
     var d = detectRepo();
-    $("owner").value = localStorage.getItem(LS.owner) || (d && d.owner) || "";
-    $("repo").value = localStorage.getItem(LS.repo) || (d && d.repo) || "";
-    $("password").value = "";
-    $("token").value = "";
-    if (!server) {
-      $("password-form").hidden = true;
-      $("login-help").textContent = "비밀번호 로그인은 아직 설정되지 않았어요(README의 ‘비밀번호 로그인 설정’ 참고). 지금은 GitHub 토큰으로 로그인할 수 있어요.";
-      $("token-details").open = true;
+    $("owner").value = (lock && lock.owner) || (d && d.owner) || localStorage.getItem(LS.owner) || "";
+    $("repo").value = (lock && lock.repo) || (d && d.repo) || localStorage.getItem(LS.repo) || "";
+    $("repo-fields").hidden = !!d;
+    ["password", "token", "new-password", "new-password2"].forEach(function (id) { $(id).value = ""; });
+    $("password-form").hidden = !lock;
+    if (!lock) {
+      $("login-help").textContent = "아직 비밀번호가 설정되지 않았어요. 아래에서 처음 설정을 해 주세요.";
+      $("setup-summary").textContent = "처음 설정";
+    } else {
+      $("login-help").textContent = "";
     }
+    $("setup-details").open = !lock || !!setupMsg;
     $("login-error").textContent = msg || "";
+    $("setup-error").textContent = setupMsg || "";
     show("login-view");
-    if (server) $("password").focus();
+    (lock ? $("password") : $("token")).focus();
   }
 
   function remember() {
-    localStorage.setItem(LS.mode, cfg.mode);
     localStorage.setItem(LS.token, cfg.token);
+    localStorage.setItem(LS.exp, String(Date.now() + SESSION_MS));
     localStorage.setItem(LS.owner, cfg.owner);
     localStorage.setItem(LS.repo, cfg.repo);
   }
+  function forget() {
+    localStorage.removeItem(LS.token);
+    localStorage.removeItem(LS.exp);
+    cfg.token = "";
+  }
 
-  // 비밀번호 로그인
+  // 비밀번호로 들어가기
   $("password-form").addEventListener("submit", function (e) {
     e.preventDefault();
     var pw = $("password").value;
-    $("password-btn").disabled = true;
+    $("password-btn").disabled = true; $("password-btn").textContent = "확인 중…";
     $("login-error").textContent = "";
-    request(server + "/auth", { method: "POST", body: { password: pw } }).then(function (res) {
-      var parts = String(res.repo || "").split("/");
-      cfg.mode = "server"; cfg.token = res.session; cfg.owner = parts[0]; cfg.repo = parts[1];
-      return connect().then(remember);
-    }).catch(function (err) {
-      if (err.status === 401) startLogin("비밀번호가 맞지 않아요.");
-      else startLogin(explain(err));
-    }).finally(function () { $("password-btn").disabled = false; });
+    openLock(lock, pw).then(function (token) {
+      cfg.token = token; cfg.owner = lock.owner; cfg.repo = lock.repo;
+      return connect().then(remember).catch(function (err) {
+        forget();
+        startLogin("", explain(err));
+      });
+    }, function () {
+      startLogin("비밀번호가 맞지 않아요.");
+    }).finally(function () { $("password-btn").disabled = false; $("password-btn").textContent = "들어가기"; });
   });
 
-  // 토큰 로그인 (예비)
-  $("login-form").addEventListener("submit", function (e) {
+  // 처음 설정 · 비밀번호 바꾸기: 토큰 확인 → 암호화 → admin-config.js 저장 → 바로 편집 화면
+  $("setup-form").addEventListener("submit", function (e) {
     e.preventDefault();
-    cfg.mode = "token";
-    cfg.token = $("token").value.trim();
-    cfg.owner = $("owner").value.trim();
-    cfg.repo = $("repo").value.trim();
-    if (!cfg.owner || !cfg.repo) { $("login-error").textContent = "GitHub 아이디와 저장소 이름을 넣어 주세요."; return; }
-    $("login-btn").disabled = true;
-    $("login-error").textContent = "";
-    connect().then(remember).catch(function (err) {
-      startLogin(explain(err));
-    }).finally(function () { $("login-btn").disabled = false; });
+    var token = $("token").value.trim(), pw = $("new-password").value, pw2 = $("new-password2").value;
+    var owner = $("owner").value.trim(), repo = $("repo").value.trim();
+    var fail = function (m) { $("setup-error").textContent = m; };
+    if (pw !== pw2) return fail("새 비밀번호 두 칸이 서로 달라요.");
+    if (pw.length < 4) return fail("비밀번호를 4자 이상으로 정해 주세요.");
+    if (!owner || !repo) { $("repo-fields").hidden = false; return fail("GitHub 아이디와 저장소 이름을 넣어 주세요."); }
+    $("setup-btn").disabled = true; $("setup-btn").textContent = "설정 중…";
+    fail("");
+    var repoPath = "/repos/" + owner + "/" + repo, branch;
+    gh(repoPath, null, token).then(function (r) {
+      if (r.permissions && !r.permissions.push) { var err = new Error("no push"); err.status = 403; throw err; }
+      branch = r.default_branch || "main";
+      return makeLock(token, pw, owner, repo);
+    }).then(function (newLock) {
+      var text = "// 관리자 로그인 설정 — 관리자 화면의 '처음 설정'에서 자동으로 만들어집니다. 직접 고치지 마세요.\n" +
+        "// (GitHub 토큰을 비밀번호로 암호화한 값만 들어가며, 비밀번호 자체는 어디에도 저장되지 않습니다.)\n" +
+        "window.PF_LOCK = " + JSON.stringify(newLock, null, 2) + ";\n";
+      return gh(repoPath + "/contents/" + CONFIG_PATH + "?ref=" + encodeURIComponent(branch), null, token)
+        .then(function (f) { return f.sha; }, function (err) { if (err.status === 404) return null; throw err; })
+        .then(function (sha) {
+          var body = { message: "관리자 비밀번호 설정", content: bytesToB64(enc.encode(text)), branch: branch };
+          if (sha) body.sha = sha;
+          return gh(repoPath + "/contents/" + CONFIG_PATH, { method: "PUT", body: body }, token);
+        }).then(function () { lock = newLock; });
+    }).then(function () {
+      cfg.token = token; cfg.owner = owner; cfg.repo = repo;
+      return connect().then(remember);
+    }).then(function () {
+      toast("설정했어요! 다음부터는 비밀번호만 넣으면 됩니다. (사이트 반영까지 1~2분)");
+    }).catch(function (err) {
+      startLogin("", explain(err));
+    }).finally(function () { $("setup-btn").disabled = false; $("setup-btn").textContent = "설정하고 들어가기"; });
   });
 
   $("logout").addEventListener("click", function (e) {
     e.preventDefault();
     if (dirty && !confirm("저장하지 않은 변경 내용이 있어요. 그래도 로그아웃할까요?")) return;
-    localStorage.removeItem(LS.token);
-    dirty = false; cfg.token = "";
+    forget();
+    dirty = false;
     startLogin("로그아웃했어요.");
   });
 
@@ -169,7 +229,7 @@
       cfg.branch = repo.default_branch || "main";
       return gh(repoPath + "/contents/" + DATA_PATH + "?ref=" + encodeURIComponent(cfg.branch));
     }).then(function (file) {
-      state = parseData(b64ToUtf8(file.content));
+      state = parseData(dec.decode(b64ToBytes(file.content)));
       dirty = false;
       renderAll();
       show("edit-view");
@@ -416,10 +476,7 @@
       toast("저장했어요! 1~2분 뒤 사이트에 반영됩니다.");
     }).catch(function (err) {
       pending.forEach(function (item) { if (item.target.file) item.target.path = ""; });
-      if (err.status === 401) {
-        // 로그인 시간이 지난 경우: 고친 내용은 그대로 두고 다시 로그인만 하면 됨
-        toast("로그인 시간이 지났어요. 이 화면을 그대로 둔 채 새 탭에서 다시 로그인한 뒤 저장해 주세요.", true);
-      } else toast(explain(err), true);
+      toast(explain(err), true);
     }).finally(function () {
       saving = false;
       setSaveButtons(false);
@@ -435,24 +492,18 @@
   document.addEventListener("keydown", function (e) {
     if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "s" && !$("edit-view").hidden) { e.preventDefault(); save(); }
   });
-  // 다른 탭에서 다시 로그인하면 새 입장권을 이어받음
-  window.addEventListener("storage", function (e) {
-    if (e.key === LS.token && e.newValue) cfg.token = e.newValue;
-  });
 
   /* ---------------- 시작 ---------------- */
-  cfg.mode = localStorage.getItem(LS.mode) || "server";
-  cfg.token = localStorage.getItem(LS.token) || "";
+  var exp = Number(localStorage.getItem(LS.exp) || 0);
+  cfg.token = exp > Date.now() ? (localStorage.getItem(LS.token) || "") : "";
   cfg.owner = localStorage.getItem(LS.owner) || "";
   cfg.repo = localStorage.getItem(LS.repo) || "";
-  if (cfg.mode === "server" && !server) cfg.token = "";
+  if (!cfg.token) forget();
 
   if (cfg.token && cfg.owner && cfg.repo) {
     connect().catch(function (err) {
-      if (err.status === 401) {
-        localStorage.removeItem(LS.token);
-        startLogin(cfg.mode === "server" ? "로그인 시간이 지났어요. 비밀번호를 다시 입력해 주세요." : explain(err));
-      } else startLogin(explain(err));
+      forget();
+      startLogin(err.status === 401 ? "" : explain(err), err.status === 401 ? explain(err) : "");
     });
   } else {
     startLogin();

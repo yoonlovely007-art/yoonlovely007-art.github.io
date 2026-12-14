@@ -1,75 +1,41 @@
 # 포트폴리오 사이트 사용법
 
+사이트: https://yoonlovely007-art.github.io
+
 작품 추가·수정은 **사이트 맨 아래 ‘관리자 로그인’ → 비밀번호 입력** 으로 합니다.
 
-처음에 한 번만 아래 1~2단계를 해 두면 됩니다.
-(`login-server` 폴더는 GitHub에 올리지 않아도 됩니다. Cloudflare에 붙여넣을 코드예요.)
-
 > ⚠️ 비밀번호는 이 README나 사이트 파일 어디에도 적지 마세요. 사이트 파일은 누구나 볼 수 있습니다.
-> 비밀번호는 Cloudflare의 `ADMIN_PASSWORD` 에만 넣습니다.
 
 ---
 
-## 1. GitHub에 사이트 올리기 (처음 한 번)
+## 처음 설정 (한 번만)
 
-1. https://github.com 에서 계정을 만들고 로그인합니다.
-2. 오른쪽 위 **+ → New repository**
-   - Repository name: `아이디.github.io` (예: 아이디가 `hyeran`이면 `hyeran.github.io`)
-   - **Public** 선택 → **Create repository**
-3. 만들어진 저장소 화면에서 **uploading an existing file** 링크를 누릅니다.
-4. 이 `portfolio` 폴더 **안의 내용물 전체**(index.html, admin.html, data.js, css, js, images 폴더)를
-   끌어다 놓고 → 아래 **Commit changes**.
-5. 저장소의 **Settings → Pages** 에서
-   Source: **Deploy from a branch**, Branch: **main / (root)** → **Save**.
-6. 1~2분 뒤 `https://아이디.github.io` 에서 사이트가 열립니다.
-
-## 2. 비밀번호 로그인 설정 (처음 한 번, 약 10분)
-
-비밀번호를 확인하고 저장을 대신 해 주는 작은 **관리자 서버**를 Cloudflare(무료)에 하나 둡니다.
-
-> 화면의 버튼 이름은 사이트 업데이트에 따라 조금 다를 수 있어요.
-
-### 2-1. GitHub 토큰 만들기 (서버가 저장할 때 쓰는 열쇠)
+### 1. GitHub 토큰 만들기
 1. GitHub 오른쪽 위 프로필 사진 → **Settings → Developer settings → Personal access tokens → Fine-grained tokens**
 2. **Generate new token**
    - Token name: `portfolio-admin`
-   - Expiration: 가장 긴 기간(최대 1년. 만료되면 새로 만들어 2-3의 `GITHUB_TOKEN`만 바꾸면 됨)
-   - Repository access: **Only select repositories** → `아이디.github.io`
+   - Expiration: 가장 긴 기간
+   - Repository access: **Only select repositories** → `yoonlovely007-art.github.io`
    - Permissions → Repository permissions → **Contents: Read and write**
-3. **Generate token** → 나온 `github_pat_…` 값을 복사해 둡니다(다시 볼 수 없음).
+3. **Generate token** → 나온 `github_pat_…` 값을 복사합니다(다시 볼 수 없음).
 
-### 2-2. 관리자 서버 만들기 (Cloudflare)
-1. https://dash.cloudflare.com 에 이메일로 가입·로그인합니다.
-2. 왼쪽 메뉴 **Workers & Pages → Create → Create Worker**
-   - 이름: `portfolio-admin` → **Deploy**
-3. **Edit code** → 원래 있던 코드를 전부 지우고 `login-server/worker.js` 내용을 붙여넣기 → **Deploy**
-4. 화면에 보이는 주소를 메모합니다. 예: `https://portfolio-admin.내이름.workers.dev`
+### 2. 관리자 화면에서 설정
+1. 사이트 맨 아래 **관리자 로그인** → **처음 설정**
+2. 복사한 토큰을 붙여넣고, 새 비밀번호를 두 번 입력 → **설정하고 들어가기**
 
-### 2-3. 서버에 값 넣기 (Cloudflare)
-`portfolio-admin` Worker → **Settings → Variables and Secrets → Add** 로 4개를 넣고 **Deploy**:
+끝! 다음부터는 **관리자 로그인 → 비밀번호** 만 넣으면 됩니다.
+한 번 들어가면 그 브라우저에서는 12시간 동안 비밀번호 없이 바로 열립니다.
 
-| 이름 | 종류 | 값 |
-|---|---|---|
-| `ADMIN_PASSWORD` | **Secret** | 원하는 관리자 비밀번호 |
-| `GITHUB_TOKEN` | **Secret** | 2-1에서 복사한 `github_pat_…` |
-| `GITHUB_REPO` | Text | `아이디/아이디.github.io` |
-| `ALLOWED_ORIGINS` | Text | `https://아이디.github.io` |
+## 비밀번호를 바꾸거나 토큰이 만료됐을 때
+새 토큰을 만들고(1번) 로그인 화면의 **처음 설정 · 비밀번호 바꾸기** 에서 다시 설정하면 됩니다.
+예전 비밀번호는 바로 쓸 수 없게 됩니다. 예전 토큰은 GitHub 토큰 화면에서 지워 두세요(Delete).
 
-### 2-4. 사이트에 서버 주소 넣기 (마지막으로 한 번만 파일 수정)
-GitHub 저장소에서 `js/admin-config.js` → 연필 아이콘(Edit) → 아래처럼 바꾸고 **Commit changes**:
-```js
-window.PF_LOGIN_SERVER = "https://portfolio-admin.내이름.workers.dev";
-```
-
-끝! 1~2분 뒤 사이트 맨 아래 **관리자 로그인 → 비밀번호** 로 들어갈 수 있습니다.
-
-## 3. 로그인에 대해
-- 한 번 로그인하면 그 브라우저에서는 **12시간** 동안 바로 편집 화면이 열립니다.
-- 비밀번호를 바꾸려면 Cloudflare에서 `ADMIN_PASSWORD` 값만 바꾸면 됩니다(기존 로그인은 모두 풀림).
-- 비밀번호가 틀리면 1.5초씩 기다리게 해서 마구 대입하기 어렵게 했지만,
-  **짧은 비밀번호는 그래도 위험합니다. 10자 이상, 숫자·기호를 섞는 것을 권장해요.**
+## 보안에 대해
+- 토큰은 비밀번호로 암호화되어 `js/admin-config.js` 에 저장되고, 비밀번호 자체는 어디에도 저장되지 않습니다.
+- 다만 암호화된 파일은 누구나 볼 수 있어서, **짧은 비밀번호는 시간을 들이면 풀릴 수 있습니다.**
+  **12자 이상, 숫자·기호를 섞은 비밀번호**를 권장합니다.
+- 토큰은 이 사이트 저장소만 수정할 수 있어서, 최악의 경우에도 사이트 내용만 바뀌고(GitHub 기록에서 되돌릴 수 있음) 다른 계정 정보에는 접근할 수 없습니다.
 - 공용 컴퓨터에서 썼다면 편집 화면의 **로그아웃**을 눌러 주세요.
-- 서버 설정 전에는 로그인 화면의 **다른 방법: GitHub 토큰으로 로그인** 을 쓸 수 있습니다.
 
 ---
 
