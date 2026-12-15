@@ -4,7 +4,7 @@ window.PORTFOLIO = {
   "intro": "Hyeran Kim\n기억에 남는 경험을 만듭니다.",
   "about": "국립공주대학교에서 게임디자인을 전공하고 있습니다. 작품을 보는 사람에게 어떤 감정과 생각이 남을지 고민하며 작업합니다. 뚜렷한 콘셉트와 분위기를 통해 의도한 감정과 이야기를 전달하고, 작품을 마주하는 순간이 하나의 새로운 경험이 되도록 만드는 것이 목표입니다.",
   "education": "2024.03 ~ 현재 | 국립공주대학교 게임디자인과 재학\n2024.01 | 우성고등학교 졸업\n2021.01 | 모락중학교 졸업",
-  "tools": "CLIP STUDIO PAINT · Blender · ChatGPT · 3ds Max · Adobe Photoshop · Claude",
+  "tools": "CLIP STUDIO PAINT · Blender · ChatGPT · Claude · 3ds Max · Adobe Photoshop",
   "experience": "C&C 입시 미술 강사 | 2년\nC&C 강사 연구작 최우수상\na'dren 아동 미술 교육 | 3개월\n게임 제작 팀 프로젝트 | 4회\n웹콘텐츠 리더 양성과정 | 2기 참여\n멀티모달 AX 마케팅 캠프 | 16기 참여\n게임 「NECROMATE」 | 비버롹스 2026 전시 예정\n게임 전시 3회 참여",
   "email": "yoonlovely007@gmail.com",
   "link": "https://www.artstation.com/user-9494744",
